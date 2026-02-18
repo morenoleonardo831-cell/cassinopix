@@ -1,0 +1,988 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Cassino Demo (Créditos Virtuais)</title>
+  <style>
+    :root{
+      --bg:#070A12;
+      --panel:#0E1426;
+      --panel2:#0B1020;
+      --text:#EAF0FF;
+      --muted:#A8B3D6;
+      --gold:#E7C35A;
+      --green:#2DD4BF;
+      --red:#FF4D4D;
+      --accent:#8B5CF6;
+      --border:rgba(255,255,255,.10);
+      --shadow: 0 18px 70px rgba(0,0,0,.55);
+      --radius:18px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 600px at 20% 0%, rgba(139,92,246,.22), transparent 55%),
+        radial-gradient(900px 500px at 90% 10%, rgba(231,195,90,.18), transparent 55%),
+        radial-gradient(900px 700px at 50% 110%, rgba(45,212,191,.12), transparent 60%),
+        linear-gradient(180deg, #050713 0%, #060918 40%, #040510 100%);
+      min-height:100vh;
+    }
+    .wrap{ max-width:1200px; margin:0 auto; padding:22px; }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      gap:14px; padding:16px 18px;
+      border:1px solid var(--border); border-radius:var(--radius);
+      background: linear-gradient(180deg, rgba(14,20,38,.90), rgba(11,16,32,.85));
+      box-shadow: var(--shadow);
+      position:sticky; top:10px; z-index:10;
+      backdrop-filter: blur(8px);
+    }
+    .brand{
+      display:flex; align-items:center; gap:12px;
+    }
+    .chip{
+      width:40px; height:40px; border-radius:12px;
+      display:grid; place-items:center;
+      border:1px solid var(--border);
+      background: radial-gradient(circle at 30% 30%, rgba(231,195,90,.35), rgba(139,92,246,.20) 45%, rgba(14,20,38,.9) 75%);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.06);
+      font-weight:900;
+    }
+    .brand h1{ margin:0; font-size:16px; letter-spacing:.4px; }
+    .brand p{ margin:0; font-size:12px; color:var(--muted); }
+    .right{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+    }
+    .pill{
+      display:flex; align-items:center; gap:8px;
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-size:13px;
+    }
+    .pill b{ color:var(--gold); }
+    .btn{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      color:var(--text);
+      padding:10px 12px;
+      border-radius:12px;
+      cursor:pointer;
+      transition:.15s transform, .15s background;
+      font-weight:650;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.08); }
+    .btn.primary{
+      background: linear-gradient(135deg, rgba(139,92,246,.9), rgba(45,212,191,.55));
+      border-color: rgba(255,255,255,.16);
+    }
+    .btn.danger{
+      background: rgba(255,77,77,.16);
+      border-color: rgba(255,77,77,.30);
+    }
+    .grid{
+      display:grid; gap:16px;
+      grid-template-columns: 380px 1fr;
+      margin-top:16px;
+    }
+    @media (max-width: 980px){
+      .grid{ grid-template-columns: 1fr; }
+    }
+    .card{
+      border:1px solid var(--border);
+      background: linear-gradient(180deg, rgba(14,20,38,.88), rgba(11,16,32,.84));
+      border-radius:var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+    }
+    .card .head{
+      padding:14px 16px;
+      display:flex; align-items:center; justify-content:space-between; gap:10px;
+      border-bottom:1px solid var(--border);
+      background: rgba(0,0,0,.12);
+    }
+    .card .head h2{
+      margin:0; font-size:14px; letter-spacing:.4px;
+    }
+    .card .head span{
+      font-size:12px; color:var(--muted);
+    }
+    .card .body{ padding:16px; }
+    .tabs{
+      display:flex; gap:10px; flex-wrap:wrap;
+      padding:12px 12px 0 12px;
+    }
+    .tab{
+      padding:10px 12px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.03);
+      cursor:pointer;
+      font-weight:650;
+      font-size:13px;
+      color:var(--muted);
+      user-select:none;
+    }
+    .tab.active{
+      color:var(--text);
+      background: rgba(231,195,90,.14);
+      border-color: rgba(231,195,90,.25);
+    }
+    .row{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+    .field{
+      display:flex; flex-direction:column; gap:6px;
+      flex:1; min-width: 140px;
+    }
+    label{ font-size:12px; color:var(--muted); }
+    input, select{
+      padding:10px 12px;
+      border-radius:12px;
+      border:1px solid var(--border);
+      background: rgba(0,0,0,.22);
+      color:var(--text);
+      outline:none;
+    }
+    input::placeholder{ color: rgba(168,179,214,.55); }
+    .hint{ font-size:12px; color:var(--muted); line-height:1.35; }
+    .ok{ color: var(--green); font-weight:700; }
+    .bad{ color: var(--red); font-weight:700; }
+    .warn{ color: var(--gold); font-weight:700; }
+
+    /* Auth modal */
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.62);
+      display:none;
+      align-items:center; justify-content:center;
+      padding:18px;
+      z-index:50;
+    }
+    .modal{
+      width:min(520px, 100%);
+      border:1px solid var(--border);
+      border-radius:22px;
+      background: linear-gradient(180deg, rgba(14,20,38,.96), rgba(11,16,32,.92));
+      box-shadow: 0 30px 120px rgba(0,0,0,.65);
+      overflow:hidden;
+    }
+    .modal .mhead{
+      padding:16px 16px;
+      border-bottom:1px solid var(--border);
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px;
+    }
+    .modal .mhead h3{ margin:0; font-size:15px; }
+    .modal .mbody{ padding:16px; }
+    .split{
+      display:grid; grid-template-columns: 1fr 1fr; gap:14px;
+    }
+    @media (max-width: 520px){ .split{ grid-template-columns: 1fr; } }
+    .tiny{
+      font-size:11px; color:rgba(168,179,214,.75);
+    }
+
+    /* Roulette */
+    .rouletteWrap{
+      display:grid; grid-template-columns: 1fr 320px; gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){ .rouletteWrap{ grid-template-columns: 1fr; } }
+    .wheel{
+      border-radius:22px;
+      border:1px solid var(--border);
+      background: radial-gradient(circle at 30% 30%, rgba(231,195,90,.18), rgba(0,0,0,.18) 45%, rgba(11,16,32,.9) 75%);
+      padding:14px;
+      position:relative;
+      overflow:hidden;
+      min-height: 260px;
+    }
+    .wheel .ring{
+      width:240px; height:240px;
+      border-radius:999px;
+      margin:8px auto 0;
+      border:1px solid rgba(255,255,255,.12);
+      background: conic-gradient(from 0deg,
+        #1d1d1d 0deg 10deg,
+        #a11 10deg 20deg,
+        #1d1d1d 20deg 30deg,
+        #a11 30deg 40deg,
+        #1d1d1d 40deg 50deg,
+        #a11 50deg 60deg,
+        #1d1d1d 60deg 70deg,
+        #a11 70deg 80deg,
+        #1d1d1d 80deg 90deg,
+        #a11 90deg 100deg,
+        #1d1d1d 100deg 110deg,
+        #a11 110deg 120deg,
+        #1d1d1d 120deg 130deg,
+        #a11 130deg 140deg,
+        #1d1d1d 140deg 150deg,
+        #a11 150deg 160deg,
+        #1d1d1d 160deg 170deg,
+        #0a5 170deg 180deg,
+        #a11 180deg 190deg,
+        #1d1d1d 190deg 200deg,
+        #a11 200deg 210deg,
+        #1d1d1d 210deg 220deg,
+        #a11 220deg 230deg,
+        #1d1d1d 230deg 240deg,
+        #a11 240deg 250deg,
+        #1d1d1d 250deg 260deg,
+        #a11 260deg 270deg,
+        #1d1d1d 270deg 280deg,
+        #a11 280deg 290deg,
+        #1d1d1d 290deg 300deg,
+        #a11 300deg 310deg,
+        #1d1d1d 310deg 320deg,
+        #a11 320deg 330deg,
+        #1d1d1d 330deg 340deg,
+        #a11 340deg 350deg,
+        #1d1d1d 350deg 360deg
+      );
+      box-shadow: inset 0 0 0 8px rgba(0,0,0,.18);
+      transform: rotate(0deg);
+      transition: transform 3.2s cubic-bezier(.12,.9,.08,1);
+      position:relative;
+    }
+    .wheel .pointer{
+      width:0; height:0;
+      border-left:10px solid transparent;
+      border-right:10px solid transparent;
+      border-top:16px solid var(--gold);
+      position:absolute;
+      top:8px; left:50%;
+      transform: translateX(-50%);
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,.6));
+      z-index:2;
+    }
+    .wheel .result{
+      margin-top:10px;
+      text-align:center;
+      font-weight:850;
+      letter-spacing:.6px;
+    }
+    .badge{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.05);
+      font-size:13px;
+    }
+
+    /* Mines */
+    .minesWrap{
+      display:grid; grid-template-columns: 1fr 320px; gap:14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){ .minesWrap{ grid-template-columns: 1fr; } }
+    .board{
+      border:1px solid var(--border);
+      border-radius:22px;
+      background: rgba(0,0,0,.14);
+      padding:14px;
+    }
+    .cells{
+      display:grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap:10px;
+    }
+    .cell{
+      aspect-ratio: 1/1;
+      border-radius:16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.14));
+      cursor:pointer;
+      display:grid; place-items:center;
+      font-size:18px;
+      user-select:none;
+      transition: .12s transform, .12s background;
+    }
+    .cell:hover{ transform: translateY(-1px); background: rgba(255,255,255,.08); }
+    .cell.revealed.safe{
+      background: rgba(45,212,191,.18);
+      border-color: rgba(45,212,191,.35);
+    }
+    .cell.revealed.bomb{
+      background: rgba(255,77,77,.18);
+      border-color: rgba(255,77,77,.35);
+    }
+
+    .footerNote{
+      margin-top:14px;
+      padding:12px 14px;
+      border:1px solid var(--border);
+      border-radius:16px;
+      background: rgba(255,255,255,.03);
+      color: var(--muted);
+      font-size:12px;
+      line-height:1.35;
+    }
+    .log{
+      max-height: 170px;
+      overflow:auto;
+      border:1px solid var(--border);
+      border-radius:16px;
+      padding:10px 12px;
+      background: rgba(0,0,0,.18);
+      font-size:12px;
+      color: rgba(234,240,255,.90);
+    }
+    .log p{ margin:0 0 8px 0; }
+    .log p:last-child{ margin-bottom:0; }
+    .tag{
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.04);
+      font-weight:700;
+      font-size:11px;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="chip">♠</div>
+        <div>
+          <h1>Cassino Demo</h1>
+          <p>Créditos virtuais • Roleta + Mines • salva no navegador</p>
+        </div>
+      </div>
+      <div class="right">
+        <div class="pill">Usuário: <b id="userName">—</b></div>
+        <div class="pill">Saldo: <b id="balance">R$ 0,00</b></div>
+        <button class="btn" id="btnAuth">Entrar / Cadastrar</button>
+        <button class="btn primary" id="btnFaucet" title="Adicionar créditos de teste">+ Créditos</button>
+        <button class="btn danger" id="btnLogout">Sair</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <!-- Lado esquerdo: menu e regras -->
+      <div class="card">
+        <div class="head">
+          <h2>Painel</h2>
+          <span class="tiny">modo demo</span>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" data-tab="roulette">🎡 Roleta</div>
+          <div class="tab" data-tab="mines">💣 Mines</div>
+        </div>
+
+        <div class="body">
+          <div id="panel-roulette">
+            <div class="hint">
+              <span class="tag">Roleta Europeia</span>
+              • 0–36 • vermelho/preto (18 cada) • verde (0)<br>
+              Apostas: número (35:1), cor vermelha/preta (1:1), verde (35:1).<br><br>
+              <span class="warn">Aviso:</span> créditos virtuais, sem dinheiro real.
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+            <div class="log" id="logRoulette"></div>
+          </div>
+
+          <div id="panel-mines" style="display:none;">
+            <div class="hint">
+              <span class="tag">Mines 5x5</span>
+              • escolha bombas • clique para revelar • faça <b>cashout</b> quando quiser.<br>
+              Multiplicador cresce a cada acerto (baseado em chance).<br><br>
+              <span class="warn">Aviso:</span> créditos virtuais, sem dinheiro real.
+            </div>
+            <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+            <div class="log" id="logMines"></div>
+          </div>
+
+          <div class="footerNote">
+            Dica: isso é um <b>protótipo</b>. Se você quiser transformar em app/site maior, o ideal é separar depois em
+            <b>CSS</b> e <b>JS</b> em arquivos diferentes e organizar por módulos.
+          </div>
+        </div>
+      </div>
+
+      <!-- Lado direito: conteúdo do jogo -->
+      <div class="card">
+        <div class="head">
+          <h2 id="gameTitle">🎡 Roleta</h2>
+          <span id="gameSub">Aposte e gire</span>
+        </div>
+        <div class="body">
+
+          <!-- Roulette -->
+          <div id="view-roulette" class="rouletteWrap">
+            <div class="wheel">
+              <div class="pointer"></div>
+              <div class="ring" id="wheelRing" aria-label="Roleta"></div>
+              <div class="result">
+                <span class="badge">Resultado: <b id="rouletteResult">—</b></span>
+              </div>
+            </div>
+
+            <div class="card" style="background:rgba(0,0,0,.10); box-shadow:none;">
+              <div class="head">
+                <h2>Apontar Aposta</h2>
+                <span class="tiny">demo</span>
+              </div>
+              <div class="body">
+                <div class="row">
+                  <div class="field">
+                    <label>Valor da aposta (R$ virtual)</label>
+                    <input id="rouletteBet" type="number" min="1" step="1" placeholder="ex: 10" />
+                  </div>
+                </div>
+
+                <div class="row" style="margin-top:10px;">
+                  <div class="field">
+                    <label>Tipo</label>
+                    <select id="rouletteType">
+                      <option value="color">Cor (1:1)</option>
+                      <option value="number">Número (35:1)</option>
+                      <option value="green">Verde 0 (35:1)</option>
+                    </select>
+                  </div>
+
+                  <div class="field" id="rouletteColorField">
+                    <label>Cor</label>
+                    <select id="rouletteColor">
+                      <option value="red">Vermelho</option>
+                      <option value="black">Preto</option>
+                    </select>
+                  </div>
+
+                  <div class="field" id="rouletteNumberField" style="display:none;">
+                    <label>Número (0–36)</label>
+                    <input id="rouletteNumber" type="number" min="0" max="36" step="1" placeholder="ex: 17" />
+                  </div>
+                </div>
+
+                <div class="row" style="margin-top:12px;">
+                  <button class="btn primary" id="btnSpin">Girar</button>
+                  <button class="btn" id="btnQuick10">+10</button>
+                  <button class="btn" id="btnQuick100">+100</button>
+                </div>
+
+                <div class="hint" style="margin-top:10px;">
+                  RNG usando <b>crypto.getRandomValues</b>. Não é “provably fair”, mas é melhor que random simples.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Mines -->
+          <div id="view-mines" class="minesWrap" style="display:none;">
+            <div class="board">
+              <div class="cells" id="cells"></div>
+            </div>
+
+            <div class="card" style="background:rgba(0,0,0,.10); box-shadow:none;">
+              <div class="head">
+                <h2>Config</h2>
+                <span class="tiny">5x5</span>
+              </div>
+              <div class="body">
+                <div class="row">
+                  <div class="field">
+                    <label>Bombas (1–24)</label>
+                    <input id="minesBombs" type="number" min="1" max="24" step="1" value="5" />
+                  </div>
+                  <div class="field">
+                    <label>Aposta (R$ virtual)</label>
+                    <input id="minesBet" type="number" min="1" step="1" placeholder="ex: 10" />
+                  </div>
+                </div>
+
+                <div class="row" style="margin-top:10px;">
+                  <div class="pill" style="flex:1; justify-content:space-between;">
+                    <span>Acertos</span>
+                    <b id="minesHits">0</b>
+                  </div>
+                  <div class="pill" style="flex:1; justify-content:space-between;">
+                    <span>Multiplicador</span>
+                    <b id="minesMult">1.00x</b>
+                  </div>
+                </div>
+
+                <div class="row" style="margin-top:12px;">
+                  <button class="btn primary" id="btnMinesStart">Iniciar</button>
+                  <button class="btn" id="btnMinesCashout" disabled>Cashout</button>
+                  <button class="btn danger" id="btnMinesStop" disabled>Encerrar</button>
+                </div>
+
+                <div class="hint" style="margin-top:10px;">
+                  A cada acerto, o multiplicador aumenta baseado na chance de não acertar uma bomba.
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="overlay" id="overlay">
+      <div class="modal">
+        <div class="mhead">
+          <h3>Entrar / Cadastrar</h3>
+          <button class="btn" id="btnCloseAuth">Fechar</button>
+        </div>
+        <div class="mbody">
+          <div class="split">
+            <div>
+              <h4 style="margin:0 0 10px 0;">Cadastro</h4>
+              <div class="field">
+                <label>Nome</label>
+                <input id="regName" placeholder="ex: Leonardo" />
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label>Senha</label>
+                <input id="regPass" type="password" placeholder="crie uma senha" />
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label>Saldo inicial (R$ virtual)</label>
+                <input id="regStart" type="number" min="0" step="1" value="1000" />
+              </div>
+              <div class="row" style="margin-top:12px;">
+                <button class="btn primary" id="btnRegister">Criar conta</button>
+              </div>
+              <p class="tiny">* Conta local no navegador (localStorage). Não é sistema real.</p>
+            </div>
+
+            <div>
+              <h4 style="margin:0 0 10px 0;">Login</h4>
+              <div class="field">
+                <label>Nome</label>
+                <input id="logName" placeholder="seu nome" />
+              </div>
+              <div class="field" style="margin-top:10px;">
+                <label>Senha</label>
+                <input id="logPass" type="password" placeholder="sua senha" />
+              </div>
+              <div class="row" style="margin-top:12px;">
+                <button class="btn primary" id="btnLogin">Entrar</button>
+              </div>
+              <p class="tiny">Dica: se você apagar dados do navegador, perde a conta.</p>
+            </div>
+          </div>
+
+          <hr style="border:none;border-top:1px solid var(--border);margin:14px 0;">
+
+          <div class="hint">
+            Este protótipo usa “R$” apenas como <b>moeda virtual</b>. Se você quiser publicar algo real,
+            precisa de compliance/legal/licença + pagamentos seguros (não faço essa parte).
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+<script>
+/* =========================
+   Utils
+========================= */
+const $ = (q) => document.querySelector(q);
+const fmtBRL = (n) => (Number(n)||0).toLocaleString('pt-BR', {style:'currency', currency:'BRL'});
+function clamp(n,min,max){ return Math.max(min, Math.min(max, n)); }
+
+function rngInt(min, max){
+  // inclusive min..max
+  const range = (max - min + 1);
+  const arr = new Uint32Array(1);
+  crypto.getRandomValues(arr);
+  // avoid modulo bias (good enough for demo)
+  return min + (arr[0] % range);
+}
+
+function nowTime(){
+  const d = new Date();
+  return d.toLocaleTimeString('pt-BR', {hour:'2-digit', minute:'2-digit', second:'2-digit'});
+}
+
+function logTo(el, html){
+  const p = document.createElement('p');
+  p.innerHTML = `<span class="tiny">[${nowTime()}]</span> ${html}`;
+  el.prepend(p);
+}
+
+/* =========================
+   Storage (demo)
+========================= */
+const KEY_USERS = "cassino_demo_users_v1";
+const KEY_SESSION = "cassino_demo_session_v1";
+
+function loadUsers(){
+  try{ return JSON.parse(localStorage.getItem(KEY_USERS) || "{}"); }
+  catch{ return {}; }
+}
+function saveUsers(users){
+  localStorage.setItem(KEY_USERS, JSON.stringify(users));
+}
+function getSession(){
+  try{ return JSON.parse(localStorage.getItem(KEY_SESSION) || "null"); }
+  catch{ return null; }
+}
+function setSession(sess){
+  localStorage.setItem(KEY_SESSION, JSON.stringify(sess));
+}
+function clearSession(){
+  localStorage.removeItem(KEY_SESSION);
+}
+
+/* =========================
+   App State
+========================= */
+let users = loadUsers();
+let session = getSession(); // {name}
+let currentUser = null;
+
+function setCurrentUser(name){
+  currentUser = users[name] || null;
+  $("#userName").textContent = currentUser ? currentUser.name : "—";
+  $("#balance").textContent = fmtBRL(currentUser ? currentUser.balance : 0);
+  $("#btnLogout").style.display = currentUser ? "" : "none";
+}
+
+function requireLogin(){
+  if(!currentUser){
+    openAuth();
+    alert("Você precisa entrar/cadastrar para jogar (modo demo).");
+    return false;
+  }
+  return true;
+}
+
+function updateBalance(delta){
+  if(!currentUser) return;
+  currentUser.balance = Math.max(0, (Number(currentUser.balance)||0) + Number(delta||0));
+  users[currentUser.name] = currentUser;
+  saveUsers(users);
+  $("#balance").textContent = fmtBRL(currentUser.balance);
+}
+
+/* =========================
+   Auth Modal
+========================= */
+const overlay = $("#overlay");
+function openAuth(){ overlay.style.display = "flex"; }
+function closeAuth(){ overlay.style.display = "none"; }
+
+$("#btnAuth").addEventListener("click", openAuth);
+$("#btnCloseAuth").addEventListener("click", closeAuth);
+overlay.addEventListener("click", (e)=>{ if(e.target === overlay) closeAuth(); });
+
+$("#btnRegister").addEventListener("click", ()=>{
+  const name = $("#regName").value.trim();
+  const pass = $("#regPass").value;
+  const start = clamp(parseInt($("#regStart").value || "0", 10), 0, 1_000_000_000);
+
+  if(name.length < 2) return alert("Nome muito curto.");
+  if((pass||"").length < 3) return alert("Senha muito curta.");
+  if(users[name]) return alert("Esse nome já existe. Tente outro.");
+
+  users[name] = { name, pass, balance: start };
+  saveUsers(users);
+  session = { name };
+  setSession(session);
+  setCurrentUser(name);
+  closeAuth();
+  alert("Conta criada! (salva no navegador)");
+});
+
+$("#btnLogin").addEventListener("click", ()=>{
+  const name = $("#logName").value.trim();
+  const pass = $("#logPass").value;
+
+  const u = users[name];
+  if(!u) return alert("Usuário não encontrado.");
+  if(u.pass !== pass) return alert("Senha incorreta.");
+
+  session = { name };
+  setSession(session);
+  setCurrentUser(name);
+  closeAuth();
+});
+
+$("#btnLogout").addEventListener("click", ()=>{
+  clearSession();
+  session = null;
+  currentUser = null;
+  setCurrentUser(null);
+  alert("Saiu.");
+});
+
+$("#btnFaucet").addEventListener("click", ()=>{
+  if(!requireLogin()) return;
+  updateBalance(500);
+  alert("Adicionado R$ 500,00 (créditos virtuais).");
+});
+
+/* =========================
+   Tabs
+========================= */
+const tabs = document.querySelectorAll(".tab");
+tabs.forEach(t => t.addEventListener("click", ()=>{
+  tabs.forEach(x=>x.classList.remove("active"));
+  t.classList.add("active");
+  const tab = t.dataset.tab;
+
+  $("#panel-roulette").style.display = tab === "roulette" ? "" : "none";
+  $("#panel-mines").style.display = tab === "mines" ? "" : "none";
+
+  $("#view-roulette").style.display = tab === "roulette" ? "" : "none";
+  $("#view-mines").style.display = tab === "mines" ? "" : "none";
+
+  $("#gameTitle").textContent = tab === "roulette" ? "🎡 Roleta" : "💣 Mines";
+  $("#gameSub").textContent = tab === "roulette" ? "Aposte e gire" : "Escolha bombas e faça cashout";
+}));
+
+/* =========================
+   Roulette
+========================= */
+const logRoulette = $("#logRoulette");
+logTo(logRoulette, 'Bem-vindo! Faça login e teste a roleta. <span class="tiny">(créditos virtuais)</span>');
+
+const rouletteRed = new Set([1,3,5,7,9,12,14,16,18,19,21,23,25,27,30,32,34,36]);
+function rouletteColor(num){
+  if(num === 0) return "green";
+  return rouletteRed.has(num) ? "red" : "black";
+}
+
+function getRoulettePayout(type, choice, result){
+  // returns net profit multiplier (not including stake) like:
+  // number: +35x, color: +1x, green: +35x; else -1x stake
+  if(type === "number"){
+    return (Number(choice) === Number(result)) ? 35 : -1;
+  }
+  if(type === "color"){
+    return (choice === rouletteColor(result)) ? 1 : -1;
+  }
+  if(type === "green"){
+    return (result === 0) ? 35 : -1;
+  }
+  return -1;
+}
+
+let wheelDeg = 0;
+let spinning = false;
+$("#rouletteType").addEventListener("change", ()=>{
+  const v = $("#rouletteType").value;
+  $("#rouletteColorField").style.display = (v === "color") ? "" : "none";
+  $("#rouletteNumberField").style.display = (v === "number") ? "" : "none";
+});
+
+$("#btnQuick10").addEventListener("click", ()=> $("#rouletteBet").value = (parseInt($("#rouletteBet").value||"0",10)+10));
+$("#btnQuick100").addEventListener("click", ()=> $("#rouletteBet").value = (parseInt($("#rouletteBet").value||"0",10)+100));
+
+$("#btnSpin").addEventListener("click", ()=>{
+  if(!requireLogin()) return;
+  if(spinning) return;
+
+  const bet = parseInt($("#rouletteBet").value || "0", 10);
+  if(!bet || bet <= 0) return alert("Digite um valor de aposta.");
+  if(currentUser.balance < bet) return alert("Saldo insuficiente (créditos virtuais).");
+
+  const type = $("#rouletteType").value;
+  const choice =
+    type === "number" ? clamp(parseInt($("#rouletteNumber").value||"0",10), 0, 36) :
+    type === "color"  ? $("#rouletteColor").value :
+    "green";
+
+  // deduct stake
+  updateBalance(-bet);
+
+  // spin
+  spinning = true;
+  const result = rngInt(0,36);
+  const c = rouletteColor(result);
+
+  // simple animation: rotate ring several turns + stop
+  const extra = rngInt(3,6) * 360 + rngInt(0,359);
+  wheelDeg += extra;
+  $("#wheelRing").style.transform = `rotate(${wheelDeg}deg)`;
+
+  setTimeout(()=>{
+    $("#rouletteResult").textContent = `${result} (${c === "red" ? "vermelho" : c === "black" ? "preto" : "verde"})`;
+
+    const pm = getRoulettePayout(type, choice, result);
+    if(pm > 0){
+      const win = bet * pm;
+      updateBalance(bet + win); // return stake + profit
+      logTo(logRoulette, `<span class="ok">Ganhou</span> na roleta! Resultado <b>${result}</b>. Lucro: <b>${fmtBRL(win)}</b>.`);
+    }else{
+      logTo(logRoulette, `<span class="bad">Perdeu</span> na roleta. Resultado <b>${result}</b>. Perda: <b>${fmtBRL(bet)}</b>.`);
+    }
+
+    spinning = false;
+  }, 3300);
+});
+
+/* =========================
+   Mines
+========================= */
+const logMines = $("#logMines");
+logTo(logMines, 'Clique em <b>Iniciar</b> para montar o tabuleiro. <span class="tiny">(créditos virtuais)</span>');
+
+const cellsEl = $("#cells");
+const SIZE = 5;
+const TOTAL = SIZE * SIZE;
+
+let mines = {
+  active:false,
+  bombs:5,
+  bet:0,
+  bombSet:new Set(),
+  revealed:new Set(),
+  hits:0,
+  mult:1.0
+};
+
+function resetBoard(){
+  cellsEl.innerHTML = "";
+  for(let i=0;i<TOTAL;i++){
+    const div = document.createElement("div");
+    div.className = "cell";
+    div.dataset.i = String(i);
+    div.textContent = "◆";
+    div.addEventListener("click", ()=> onCellClick(i, div));
+    cellsEl.appendChild(div);
+  }
+}
+
+function pickBombs(count){
+  const s = new Set();
+  while(s.size < count){
+    s.add(rngInt(0, TOTAL-1));
+  }
+  return s;
+}
+
+function minesMultiplier(hits, bombs){
+  // Based on probability of surviving hits without replacement (fair-ish), with a small "house edge" for demo.
+  // p = product_{k=0..hits-1} (safe_remaining / remaining)
+  // multiplier ~= (1/p) * (1 - edge)
+  const edge = 0.03; // 3% edge (demo)
+  let p = 1;
+  let remaining = TOTAL;
+  let safe = TOTAL - bombs;
+  for(let k=0;k<hits;k++){
+    p *= (safe / remaining);
+    safe -= 1;
+    remaining -= 1;
+  }
+  if(hits === 0) return 1.0;
+  const m = (1 / p) * (1 - edge);
+  return Math.max(1.0, m);
+}
+
+function setMinesUI(){
+  $("#minesHits").textContent = String(mines.hits);
+  $("#minesMult").textContent = `${mines.mult.toFixed(2)}x`;
+  $("#btnMinesCashout").disabled = !(mines.active && mines.hits > 0);
+  $("#btnMinesStop").disabled = !mines.active;
+  $("#btnMinesStart").disabled = mines.active;
+}
+
+function revealAllBombs(){
+  document.querySelectorAll(".cell").forEach(cell=>{
+    const i = Number(cell.dataset.i);
+    if(mines.bombSet.has(i)){
+      cell.classList.add("revealed","bomb");
+      cell.textContent = "💣";
+    }
+  });
+}
+
+function onCellClick(i, el){
+  if(!mines.active) return;
+  if(mines.revealed.has(i)) return;
+
+  mines.revealed.add(i);
+
+  if(mines.bombSet.has(i)){
+    el.classList.add("revealed","bomb");
+    el.textContent = "💣";
+    mines.active = false;
+    revealAllBombs();
+    setMinesUI();
+    logTo(logMines, `<span class="bad">BOOM!</span> Você caiu numa bomba. Perdeu <b>${fmtBRL(mines.bet)}</b>.`);
+    return;
+  }
+
+  el.classList.add("revealed","safe");
+  el.textContent = "💎";
+  mines.hits += 1;
+  mines.mult = minesMultiplier(mines.hits, mines.bombs);
+  setMinesUI();
+  logTo(logMines, `<span class="ok">Seguro!</span> Acertos: <b>${mines.hits}</b> • Mult: <b>${mines.mult.toFixed(2)}x</b>`);
+}
+
+$("#btnMinesStart").addEventListener("click", ()=>{
+  if(!requireLogin()) return;
+
+  const bombs = clamp(parseInt($("#minesBombs").value || "5", 10), 1, 24);
+  const bet = parseInt($("#minesBet").value || "0", 10);
+
+  if(!bet || bet <= 0) return alert("Digite uma aposta.");
+  if(currentUser.balance < bet) return alert("Saldo insuficiente (créditos virtuais).");
+
+  // deduct stake
+  updateBalance(-bet);
+
+  mines.active = true;
+  mines.bombs = bombs;
+  mines.bet = bet;
+  mines.bombSet = pickBombs(bombs);
+  mines.revealed = new Set();
+  mines.hits = 0;
+  mines.mult = 1.0;
+
+  resetBoard();
+  setMinesUI();
+  logTo(logMines, `Jogo iniciado: bombas <b>${bombs}</b>, aposta <b>${fmtBRL(bet)}</b>.`);
+});
+
+$("#btnMinesCashout").addEventListener("click", ()=>{
+  if(!mines.active) return;
+  if(mines.hits <= 0) return;
+
+  const profit = Math.floor(mines.bet * (mines.mult - 1));
+  const payout = mines.bet + profit;
+
+  mines.active = false;
+  setMinesUI();
+  revealAllBombs();
+  updateBalance(payout);
+
+  logTo(logMines, `<span class="ok">Cashout!</span> Você recebeu <b>${fmtBRL(payout)}</b> (lucro: <b>${fmtBRL(profit)}</b>).`);
+});
+
+$("#btnMinesStop").addEventListener("click", ()=>{
+  if(!mines.active) return;
+  mines.active = false;
+  setMinesUI();
+  revealAllBombs();
+  logTo(logMines, `<span class="warn">Encerrado</span>. Você saiu sem cashout, não recupera a aposta.`);
+});
+
+/* =========================
+   Init
+========================= */
+resetBoard();
+$("#btnLogout").style.display = "none";
+if(session && session.name && users[session.name]){
+  setCurrentUser(session.name);
+} else {
+  setCurrentUser(null);
+}
+</script>
+</body>
+</html>
